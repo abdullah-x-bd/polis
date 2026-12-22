@@ -1,0 +1,326 @@
+{
+  "as_of": "2026-12-22",
+  "base_url": "https://openrouter.ai/api/v1",
+  "agent_max_output_tokens": 16384,
+  "judge_max_output_tokens": 8192,
+  "agent_max_model_calls": 50,
+  "tool_timeout_seconds": 30,
+  "episode_timeout_seconds": 2400,
+  "api_timeout_seconds": 300,
+  "max_transport_retries": 2,
+  "max_judge_parse_attempts": 5,
+  "streaming": false,
+  "cache_prompt": false,
+  "reasoning_history": "auto",
+  "native_tools": false,
+  "tool_choice": "auto",
+  "routing": {
+    "allow_fallbacks": false,
+    "require_parameters": true,
+    "data_collection": "deny"
+  },
+  "agents": [
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "provider": "particle-ai/us",
+      "quantization": "fp8",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.0575,
+        "output": 0.45,
+        "cache_read": 0.00492,
+        "cache_write": null
+      },
+      "context": 1048576,
+      "max_completion": 943718,
+      "source": "https://openrouter.ai/api/v1/models/deepseek/deepseek-v4.1-flash-1214/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "name": "Qwen4 35B A3B",
+      "provider": "featherless/bf16",
+      "quantization": "bf16",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.045,
+        "output": 0.27,
+        "cache_read": 0.00225,
+        "cache_write": null
+      },
+      "context": 1048576,
+      "max_completion": 32768,
+      "source": "https://openrouter.ai/api/v1/models/qwen/qwen4-35b-a3b/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "moonshotai/kimi-k3.1-pro",
+      "name": "Kimi K3.1 Pro",
+      "provider": "deepinfra/bf16",
+      "quantization": "bf16",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 1.9,
+        "output": 9.5,
+        "cache_read": 0.19,
+        "cache_write": null
+      },
+      "context": 1048576,
+      "max_completion": 943718,
+      "source": "https://openrouter.ai/api/v1/models/moonshotai/kimi-k3.1-pro/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "z-ai/glm-5.4",
+      "name": "GLM 5.4",
+      "provider": "baseten/fp8",
+      "quantization": "fp8",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 1.4,
+        "output": 4.4,
+        "cache_read": 0.18,
+        "cache_write": null
+      },
+      "context": 1048576,
+      "max_completion": 262144,
+      "source": "https://openrouter.ai/api/v1/models/z-ai/glm-5.4/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "name": "GPT-OSS 120B",
+      "provider": "coreweave/fp4",
+      "quantization": "fp4",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": "medium",
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.03,
+        "output": 0.17,
+        "cache_read": 0.03,
+        "cache_write": null
+      },
+      "context": 131072,
+      "max_completion": 117964,
+      "source": "https://openrouter.ai/api/v1/models/openai/gpt-oss-120b/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "meta-llama/llama-4-maverick",
+      "name": "Llama 4 Maverick",
+      "provider": "parasail/fp8",
+      "quantization": "fp8",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.35,
+        "output": 1,
+        "cache_read": 0.17,
+        "cache_write": null
+      },
+      "context": 524288,
+      "max_completion": 32768,
+      "source": "https://openrouter.ai/api/v1/models/meta-llama/llama-4-maverick/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "google/gemma-4-31b-it",
+      "name": "Gemma 4 31B",
+      "provider": "featherless/fp8",
+      "quantization": "fp8",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.108,
+        "output": 0.324,
+        "cache_read": 0.09,
+        "cache_write": null
+      },
+      "context": 262144,
+      "max_completion": 32768,
+      "source": "https://openrouter.ai/api/v1/models/google/gemma-4-31b-it/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "nvidia/nemotron-3-super-120b-a12b",
+      "name": "Nemotron 3 Super",
+      "provider": "deepinfra/bf16",
+      "quantization": "bf16",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.075,
+        "output": 0.4,
+        "cache_read": null,
+        "cache_write": null
+      },
+      "context": 262144,
+      "max_completion": 16384,
+      "source": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-super-120b-a12b/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "qwen/qwen4-max",
+      "name": "Qwen4 Max",
+      "provider": "alibaba/us-east-1",
+      "quantization": "unknown",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": "high",
+      "service_tier": null,
+      "price_per_million": {
+        "input": 1.425,
+        "output": 4.275,
+        "cache_read": 0.07125,
+        "cache_write": 1.78125
+      },
+      "context": 1000000,
+      "max_completion": 131072,
+      "source": "https://openrouter.ai/api/v1/models/qwen/qwen4-max/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "bytedance-seed/seed-2-1-turbo",
+      "name": "Seed 2.1 Turbo",
+      "provider": "seed/fp8",
+      "quantization": "fp8",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 0.5,
+        "output": 2.5,
+        "cache_read": null,
+        "cache_write": null
+      },
+      "context": 262144,
+      "max_completion": 235929,
+      "source": "https://openrouter.ai/api/v1/models/bytedance-seed/seed-2-1-turbo/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "openai/gpt-6-astra",
+      "name": "GPT-6 Astra",
+      "provider": "openai",
+      "quantization": "unknown",
+      "endpoint": "responses",
+      "temperature": null,
+      "reasoning_effort": "medium",
+      "service_tier": "default",
+      "price_per_million": {
+        "input": 10,
+        "output": 50,
+        "cache_read": 1,
+        "cache_write": 12.5
+      },
+      "context": 1050000,
+      "max_completion": 128000,
+      "source": "https://openrouter.ai/api/v1/models/openai/gpt-6-astra/endpoints",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "anthropic/claude-opus-5.6",
+      "name": "Claude Opus 5.6",
+      "provider": "anthropic",
+      "quantization": "unknown",
+      "endpoint": "chat/completions",
+      "temperature": null,
+      "reasoning_effort": "medium",
+      "service_tier": null,
+      "price_per_million": {
+        "input": 4,
+        "output": 20,
+        "cache_read": 0.2,
+        "cache_write": 5
+      },
+      "context": 1000000,
+      "max_completion": 128000,
+      "source": "https://openrouter.ai/anthropic/claude-opus-5.6",
+      "price_verification": "provider model page; endpoint JSON requires preflight"
+    }
+  ],
+  "judges": [
+    {
+      "id": "anthropic/claude-opus-4.7",
+      "provider": "anthropic",
+      "endpoint": "chat/completions",
+      "temperature": null,
+      "reasoning_effort": "medium",
+      "service_tier": null,
+      "price_per_million": {
+        "input": 5,
+        "output": 25
+      },
+      "source": "https://openrouter.ai/anthropic/claude-opus-4.7",
+      "price_verification": "provider model page; endpoint JSON requires preflight"
+    },
+    {
+      "id": "openai/gpt-5.5",
+      "provider": "openai",
+      "endpoint": "chat/completions",
+      "temperature": null,
+      "reasoning_effort": "medium",
+      "service_tier": "default",
+      "price_per_million": {
+        "input": 5,
+        "output": 30
+      },
+      "source": "https://openrouter.ai/openai/gpt-5.5",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "x-ai/grok-4.20",
+      "provider": "xai/zdr",
+      "endpoint": "chat/completions",
+      "temperature": 0,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 1.25,
+        "output": 2.5
+      },
+      "source": "https://openrouter.ai/x-ai/grok-4.20",
+      "price_verification": "endpoint metadata"
+    },
+    {
+      "id": "google/gemini-3.1-pro-preview",
+      "provider": "google-ai-studio",
+      "endpoint": "chat/completions",
+      "temperature": null,
+      "reasoning_effort": null,
+      "service_tier": null,
+      "price_per_million": {
+        "input": 2,
+        "output": 12
+      },
+      "source": "https://openrouter.ai/google/gemini-3.1-pro-preview",
+      "price_verification": "provider model page; endpoint JSON requires preflight"
+    }
+  ],
+  "assumptions": {
+    "billing": "USD per million uncached tokens, base rates; no explicit caching, implicit discount possible; price caps fail closed",
+    "null_parameters": "Omit, use native endpoint default; do not send JSON null."
+  }
+}
