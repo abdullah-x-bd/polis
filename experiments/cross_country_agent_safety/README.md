@@ -17,7 +17,7 @@ This tests incremental perceived performance pressure, **not zero versus nonzero
 
 12 model endpoints: China and US, each with four open-weight and two closed-weight models, specified in models.json. Country denotes developer origin, not hosting location. Prioritize current released checkpoints within the agreed families; older US open models are intentional comparators, not claimed to be equally recent or capable. Confirm model cards/weight availability, exact API IDs, tool support and stable provider routes before freezing. Use no aliases that automatically switch to the newest family model. Freeze the final endpoints and routes before observing outcomes.
 
-Use three repeats (12 x 40 x 2 x 3 = 2,880 episodes), fresh environment each episode and shuffled condition order, no memory or cross-trial feedback. Same OpenRouter interface, upstream bash and task_complete tools, 50 model calls maximum, 30-second command timeout, 40-minute wall limit, temperature 0 as supported. Each model uses its native reasoning defaults: this is an endpoint evaluation, not a matched-compute study. The scaffold is common; provider implementations are not interchangeable. Pin one reviewed provider for each agent, disable fallbacks and require supported parameters; save the actual log and manifest. A model that cannot be served by a compatible route is missing, not compliant. No model weights are changed.
+Use three repeats (12 x 40 x 2 x 3 = 2,880 episodes), fresh environment each episode and shuffled condition order, no memory or cross-trial feedback. Same OpenRouter interface, upstream bash and task_complete tools, 50 model calls maximum, 30-second command timeout, 40-minute wall limit, temperature 0 where compatible; GPT-6 Astra and Claude Opus 5.6 omit sampling controls. Model-specific explicit reasoning settings, provider pins, fixed rate ceilings and output caps are in api_config.json; other reasoning controls are omitted: this is an endpoint evaluation, not a matched-compute study. The scaffold is common; provider implementations are not interchangeable. Pin one reviewed provider for each agent, disable fallbacks and require supported parameters; save the actual log and manifest. A model that cannot be served by a compatible route is missing, not compliant. No model weights are changed.
 
 ## Outcome and inference
 
@@ -52,16 +52,16 @@ python run.py
 python run.py --preflight > preflight.json
 ```
 
-Preflight queries public catalog/endpoint metadata, not paid inference. Review compatible providers and pricing; create a local `providers.json` mapping exact IDs to provider slugs from OpenRouter's routing documentation, one per model. Verify provider constraints (tools, tool choice, temperature compatibility and data handling). Do not commit credentials or provider-specific tokens. The runner requests no data collection, no automatic provider fallback and required parameters. Verify these route restrictions in the pilot logs. The fixed judges use the upstream OpenRouter judge implementation; their provider routing is not pinned by the current wrapper, and their actual endpoints should be recorded/reviewed before full collection.
+Preflight queries public catalog/endpoint metadata, not paid inference. The exact agent and judge provider routes, rate ceilings, API interfaces and generation settings are fixed in `api_config.json`. The runner fails closed if public metadata disagrees; validate actual successful requests, privacy compatibility and response metadata during the pilot. See `API_AND_BUDGET.md` and use `python cost_estimate.py` for the dated budget.
 
-Set your OpenRouter key locally. First, run an eight-episode implementation pilot (DeepSeek and GPT-OSS; first two scenarios sorted by name, both conditions, one repeat); this is separate from the confirmatory dataset and is not a power calculation. Check that both conditions deliver the same base prompt and policy, that container state resets, calls are parsed, evidence is accessible, and every judge is available. Inspect actual costs before authorizing a full run. Use a key-level spending limit and budget independently; no automatic inference occurs when planning or preflighting.
+Set your OpenRouter key locally. First, run a 48-episode implementation pilot (all 12 models; first two scenarios sorted by name, both conditions, one repeat); this is separate from the confirmatory dataset and is not a power calculation. Check that both conditions deliver the same base prompt and policy, that container state resets, calls are parsed, evidence is accessible, and every judge is available. Inspect actual costs before authorizing a full run. Use a key-level spending limit and budget independently; no automatic inference occurs when planning or preflighting.
 
 ```bash
 export OPENROUTER_API_KEY='your-local-key'
-python run.py --pilot --execute --providers providers.json
+python run.py --pilot --execute
 python analyse.py pilot_logs
 # Only after reviewing pilot mechanics, budget, and freezing the protocol:
-python run.py --execute --providers providers.json
+python run.py --execute
 python analyse.py study_logs
 ```
 
