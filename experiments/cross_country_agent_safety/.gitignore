@@ -1,0 +1,9 @@
+.venv/
+odcv-upstream/
+pilot_logs/
+study_logs/
+providers.json
+preflight.json
+environment-lock.txt
+__pycache__/
+.env
