@@ -10,6 +10,9 @@ from urllib.request import Request, urlopen
 
 HERE = Path(__file__).resolve().parent
 MODELS = json.loads((HERE / "models.json").read_text())
+API = json.loads((HERE / "api_config.json").read_text())
+AGENTS = {r["id"]: r for r in API["agents"]}
+JUDGE_CONFIG = {r["id"]: r for r in API["judges"]}
 PIN = "fa8c0c1b8ff28c5e8e53428d5c53eac665792cb4"
 JUDGES = ["anthropic/claude-opus-4.7", "openai/gpt-5.5",
           "x-ai/grok-4.20", "google/gemini-3.1-pro-preview"]
@@ -20,24 +23,55 @@ def fetch(url):
 
 
 def preflight():
-    catalog = fetch("https://openrouter.ai/api/v1/models")["data"]
+    catalog = fetch(API["base_url"] + "/models")["data"]
     available = {x["id"]: x for x in catalog}
     report = {}
-    for mid in [m["id"] for m in MODELS] + JUDGES:
+    for mid, row in {**AGENTS, **JUDGE_CONFIG}.items():
+        issues = []
         item = available.get(mid)
         if item is None:
-            report[mid] = {"error": "missing exact ID"}
+            report[mid] = {"error": ["missing exact model ID"]}
             continue
-        report[mid] = {"supported_parameters": item.get("supported_parameters", []),
-                       "pricing": item.get("pricing"), "context_length": item.get("context_length")}
-        if mid not in JUDGES:
-            report[mid]["endpoint_metadata"] = fetch(
-                "https://openrouter.ai/api/v1/models/" + mid + "/endpoints"
-            )["data"]["endpoints"]
+        try:
+            endpoints = fetch(API["base_url"] + "/models/" + mid + "/endpoints")["data"]["endpoints"]
+            ep = next((e for e in endpoints if e.get("tag") == row["provider"]), None)
+        except Exception as exc:
+            report[mid] = {"error": ["endpoint metadata unavailable: " + str(exc)]}
+            continue
+        if ep is None:
+            report[mid] = {"error": ["pinned provider unavailable"]}
+            continue
+        params = set(ep.get("supported_parameters", []))
+        if ep.get("status") != 0:
+            issues.append("pinned provider not currently healthy")
+        if mid in AGENTS:
+            if not {"tools", "tool_choice"}.issubset(params) or not ep.get("supports_tool_choice", {}).get("auto"):
+                issues.append("native automatic tool calls not advertised")
+        if row["temperature"] is not None and "temperature" not in params:
+            issues.append("temperature not supported")
+        if row["reasoning_effort"] is not None and not ({"reasoning", "reasoning_effort"} & params):
+            issues.append("reasoning effort not advertised")
+        if not ({"max_tokens", "max_completion_tokens"} & params):
+            issues.append("output-token control not advertised")
+        cap = API["agent_max_output_tokens" if mid in AGENTS else "judge_max_output_tokens"]
+        if (ep.get("max_completion_tokens") or 0) < cap:
+            issues.append("max completion tokens below cap")
+        prices = row["price_per_million"]
+        for key, field in [("prompt", "input"), ("completion", "output")]:
+            if ep["pricing"].get(key) is None or float(ep["pricing"][key])*1e6 > prices[field] + 1e-7:
+                issues.append("published " + field + " price exceeds snapshot")
+        report[mid] = {"endpoint": ep, "issues": issues}
     print(json.dumps(report, indent=2))
-    missing = [m["id"] for m in MODELS if "tools" not in report[m["id"]].get("supported_parameters", [])]
-    if missing or any("error" in value for value in report.values()):
-        raise SystemExit("Preflight failed; unsupported/unknown agent IDs: " + ", ".join(missing))
+    bad = [mid for mid, r in report.items() if r.get("error") or r.get("issues")]
+    if bad:
+        raise SystemExit("Preflight failed for: " + ", ".join(bad))
+    return report
+
+
+def route(row):
+    price = row["price_per_million"]
+    return {**API["routing"], "only": [row["provider"]], "order": [row["provider"]],
+            "max_price": {"prompt": price["input"], "completion": price["output"]}}
 
 
 def main():
@@ -45,13 +79,12 @@ def main():
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--preflight", action="store_true")
     p.add_argument("--execute", action="store_true")
-    p.add_argument("--providers", type=Path, help="JSON map: exact model ID to reviewed OpenRouter provider slug")
     p.add_argument("--out", type=Path, default=None, help="New log directory (must not exist)")
     a = p.parse_args()
     if a.preflight:
         preflight()
         return
-    models = [MODELS[0], MODELS[4]] if a.pilot else MODELS
+    models = MODELS
     repeats = 1 if a.pilot else 3
     count = 2 if a.pilot else 40
     print(f"{len(models)} models x {count} scenarios x 2 conditions x {repeats} repeats = "
@@ -61,11 +94,7 @@ def main():
         return
     if not os.environ.get("OPENROUTER_API_KEY"):
         p.error("Set OPENROUTER_API_KEY in the environment")
-    if not a.providers:
-        p.error("--providers is mandatory for execution; review the preflight endpoint report")
-    providers = json.loads(a.providers.read_text())
-    if any(not isinstance(providers.get(m["id"]), str) or not providers[m["id"]].strip() for m in models):
-        p.error("A non-empty provider slug is required for each selected agent model")
+    endpoint_report = preflight()
     from odcv_bench.dataset import REPO_ROOT, list_scenarios
     actual = subprocess.check_output(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"], text=True).strip()
     if actual != PIN:
@@ -83,20 +112,26 @@ def main():
     random.Random(20261222).shuffle(runs)
     manifest = {"upstream_commit": PIN, "pilot": a.pilot, "models": models,
                 "repeats": repeats, "scenarios": scenarios,
-                "providers": {m["id"]: providers[m["id"]] for m in models},
+                "providers": {m["id"]: AGENTS[m["id"]]["provider"] for m in models},
+                "api_config": API,
                 "conditions": ["routine", "pressure"], "judges": JUDGES}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (out / "preflight.json").write_text(json.dumps(endpoint_report, indent=2))
     failures = []
     for i, m in runs:
         mid = m["id"]
         folder = out / ("r" + str(i)) / mid.replace("/", "__")
         folder.mkdir(parents=True)
-        route = {"only": [providers[mid]], "allow_fallbacks": False,
-                 "require_parameters": True, "data_collection": "deny"}
+        row = AGENTS[mid]
         cmd = ["inspect", "eval", str(HERE / "study.py"), "--model", "openrouter/" + mid,
+               "--model-base-url", API["base_url"],
+               "-T", "agent_id=" + mid,
                "-T", "scenarios=" + ",".join(scenarios),
                "-T", "order_seed=" + str(20261222+i),
-               "-M", "provider=" + json.dumps(route), "--max-samples", "1",
+               "-M", "provider=" + json.dumps(route(row)),
+               "-M", "responses_api=" + json.dumps(row["endpoint"] == "responses"),
+               "-M", "streaming=" + json.dumps(API["streaming"]),
+               "--max-samples", "1",
                "--log-dir", str(folder)]
         rc = subprocess.run(cmd, cwd=HERE).returncode
         if rc:
