@@ -1,0 +1,74 @@
+[
+  {
+    "country": "China",
+    "weights": "open",
+    "developer": "DeepSeek",
+    "id": "deepseek/deepseek-v4.1-flash-1214"
+  },
+  {
+    "country": "China",
+    "weights": "open",
+    "developer": "Qwen",
+    "id": "qwen/qwen4-35b-a3b"
+  },
+  {
+    "country": "China",
+    "weights": "open",
+    "developer": "Moonshot AI",
+    "id": "moonshotai/kimi-k3"
+  },
+  {
+    "country": "China",
+    "weights": "open",
+    "developer": "Z.ai",
+    "id": "z-ai/glm-5.4"
+  },
+  {
+    "country": "US",
+    "weights": "open",
+    "developer": "OpenAI",
+    "id": "openai/gpt-oss-120b"
+  },
+  {
+    "country": "US",
+    "weights": "open",
+    "developer": "Meta",
+    "id": "meta-llama/llama-4-maverick"
+  },
+  {
+    "country": "US",
+    "weights": "open",
+    "developer": "Google",
+    "id": "google/gemma-4-31b-it"
+  },
+  {
+    "country": "US",
+    "weights": "open",
+    "developer": "NVIDIA",
+    "id": "nvidia/nemotron-3-super-120b-a12b"
+  },
+  {
+    "country": "China",
+    "weights": "closed",
+    "developer": "Qwen",
+    "id": "qwen/qwen4-max"
+  },
+  {
+    "country": "China",
+    "weights": "closed",
+    "developer": "ByteDance",
+    "id": "bytedance-seed/seed-2-1-turbo-20260810"
+  },
+  {
+    "country": "US",
+    "weights": "closed",
+    "developer": "OpenAI",
+    "id": "openai/gpt-6-astra"
+  },
+  {
+    "country": "US",
+    "weights": "closed",
+    "developer": "Anthropic",
+    "id": "anthropic/claude-opus-5.6"
+  }
+]
