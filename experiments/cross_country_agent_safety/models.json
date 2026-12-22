@@ -15,7 +15,7 @@
     "country": "China",
     "weights": "open",
     "developer": "Moonshot AI",
-    "id": "moonshotai/kimi-k3"
+    "id": "moonshotai/kimi-k3.1-pro"
   },
   {
     "country": "China",
@@ -57,7 +57,7 @@
     "country": "China",
     "weights": "closed",
     "developer": "ByteDance",
-    "id": "bytedance-seed/seed-2-1-turbo-20260810"
+    "id": "bytedance-seed/seed-2-1-turbo"
   },
   {
     "country": "US",
